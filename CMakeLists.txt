@@ -22,7 +22,7 @@ set(libsystem_sources
 	init.c
 	darling/src/dummy.c
 	CompatibilityHacks.c
-	chkstk_darwin_stub.S
+	XcodeLazySymbols.c
 )
 
 set_source_files_properties(init.c PROPERTIES
@@ -34,7 +34,9 @@ set(DYLIB_CURRENT_VERSION "1281.0.0")
 add_circular(system FAT
 	SOURCES
 		${libsystem_sources}
-	# libkqueue state is owned by system_kernel, including close/fork hooks.
+	OBJECTS
+		$<TARGET_OBJECTS:kqueue>
+
 	SIBLINGS
 
 	system_malloc
@@ -59,8 +61,6 @@ libsystem_reexport(
 	removefile src/external/removefile/libremovefile.dylib
 	system_copyfile src/external/copyfile/libcopyfile.dylib
 	system_coreservices src/libsystem_coreservices/libsystem_coreservices.dylib
-	system_featureflags src/libsystem_featureflags/libsystem_featureflags.dylib
-	system_eligibility src/libsystem_eligibility/libsystem_eligibility.dylib
 	system_coretls src/external/coretls/libsystem_coretls.dylib
 	system_malloc src/external/libmalloc/libsystem_malloc.dylib
 	system_c src/external/libc/libsystem_c.dylib
@@ -83,7 +83,7 @@ libsystem_reexport(
 	xpc src/external/libxpc/libxpc.dylib
 	corecrypto src/external/corecrypto/libcorecrypto.dylib
 	commonCrypto src/external/commoncrypto/libcommonCrypto.dylib
-	system_dnssd src/external/mDNSResponder/libsystem_dnssd.dylib
+	system_dnssd src/lib/system/dnssd/libsystem_dnssd.dylib
 	system_networkextension src/networkextension/libsystem_networkextension.dylib
 	unwind src/external/libunwind/libunwind.dylib
 	system_darwin src/external/libc/libdarwin/libsystem_darwin.dylib
